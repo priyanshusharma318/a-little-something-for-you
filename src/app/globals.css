@@ -1,26 +1,92 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: #fffbf6;
+  --color-blush: #fce7f3;
+  --color-lavender: #ede9fe;
+  --color-rosegold: #e2a4a8;
+  --color-rosegold-deep: #c97d82;
+  --color-burgundy: #581833;
+  --color-burgundy-soft: #7a314f;
+
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-handwritten: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html,
+  body {
+    background-color: #fffbf6;
+    color: #581833;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Dreamy paper grain & soft radial background */
+.bg-dreamy {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(252, 231, 243, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 88% 15%, rgba(237, 233, 254, 0.85) 0%, transparent 45%),
+    radial-gradient(circle at 80% 82%, rgba(243, 213, 200, 0.5) 0%, transparent 50%),
+    radial-gradient(circle at 18% 85%, rgba(252, 231, 243, 0.6) 0%, transparent 45%),
+    #fffbf6;
+}
+
+.glass-card {
+  background: rgba(255, 251, 246, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 164, 168, 0.35);
+  box-shadow:
+    0 18px 45px -20px rgba(88, 24, 51, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* 3D card flip helpers */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Subtle shimmer for rose-gold text & borders */
+@keyframes shimmerGlow {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.animate-shimmer-soft {
+  animation: shimmerGlow 3.6s ease-in-out infinite;
+}
+
+/* Custom thin scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fffbf6;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(226, 164, 168, 0.55);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 125, 130, 0.8);
 }

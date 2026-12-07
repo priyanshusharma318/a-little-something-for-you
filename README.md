@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# A Little Something For You ❤️
 
-## Getting Started
+An interactive, cinematic, and playful birthday surprise experience built with **Next.js**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Lucide React**.
 
-First, run the development server:
+## Target Date & Timezone
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Unlocks automatically on **12 December 2026 at 12:00 AM IST (`Asia/Kolkata`, `2026-12-12T00:00:00+05:30`)**.
+- Before midnight, visitors see the mysterious countdown screen and locked gift box.
+- At or after midnight, the Midnight Surprise celebration unlocks automatically.
+
+## Previewing Before Midnight
+
+To test the entire unlocked experience before 12 December 2026:
+
+1. Open `http://localhost:3000/?preview=birthday` in your browser to jump straight to the Midnight Surprise and all activities.
+2. Open `http://localhost:3000/?preview=midnight` to test the midnight celebration screen specifically.
+3. Or set `forceUnlock: true` inside `src/config/birthdayConfig.ts` (remember to set it back to `false` before sharing the live link!).
+
+## Editing Messages, Letter, Quiz & Cards
+
+All text, balloon messages, compliment cards, quiz questions/reactions, secret surprises, the secret letter, and the final message are centralized in:
+
+- `src/config/birthdayConfig.ts`
+
+Edit any string there and save — no component code changes required.
+
+## Adding or Replacing Photographs (Memory Corner)
+
+1. Create the folder `public/memories/` if it does not exist yet.
+2. Drop your photos into `public/memories/` (for example: `photo-1.jpg`, `photo-2.jpg`, `photo-3.jpg`, `photo-4.jpg`).
+3. Open `src/config/birthdayConfig.ts` and update `memories.items`:
+
+```ts
+{
+  id: 1,
+  caption: "Frame 01 · Your custom caption",
+  note: "Optional note shown if no image is set",
+  imageUrl: "/memories/photo-1.jpg",
+  tilt: -3,
+  tapeColor: "pink",
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Custom Background Music (Optional)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+By default, the site uses a built-in Web Audio API music-box synthesizer and sound effects engine (`src/lib/audio.ts`) with zero external file dependencies.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+If you prefer a custom audio track:
+1. Place an MP3 file at `public/audio/bg-music.mp3`.
+2. In `src/config/birthdayConfig.ts`, set:
+   ```ts
+   customBackgroundMusicUrl: "/audio/bg-music.mp3",
+   ```
 
-## Learn More
+## Local Development
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
