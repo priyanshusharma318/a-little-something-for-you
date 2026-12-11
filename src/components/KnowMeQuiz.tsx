@@ -135,9 +135,13 @@ export function KnowMeQuiz({ completed, onComplete }: KnowMeQuizProps) {
               animate={{ opacity: 1, scale: 1 }}
               className="rounded-3xl bg-gradient-to-br from-blush/80 via-white/90 to-lavender/80 border border-rosegold/50 p-7 sm:p-9 text-center shadow-sm"
             >
-              <div className="mx-auto w-14 h-14 rounded-full bg-white border border-rosegold/40 flex items-center justify-center mb-4 shadow-xs">
+              <div className="mx-auto w-14 h-14 rounded-full bg-white border border-rosegold/40 flex items-center justify-center mb-3 shadow-xs">
                 <Laugh className="w-7 h-7 text-burgundy" />
               </div>
+
+              <span className="inline-block rounded-full bg-white/85 border border-rosegold/40 px-3.5 py-1 text-xs font-semibold text-rosegold-deep mb-3">
+                Quiz Complete · {questions.length}/{questions.length} Answered ✨
+              </span>
 
               <p className="font-handwritten text-2xl sm:text-3xl text-burgundy leading-relaxed mb-6">
                 {birthdayConfig.quiz.finalMessage}

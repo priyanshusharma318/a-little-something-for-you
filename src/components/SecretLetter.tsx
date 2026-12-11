@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Mail, Sparkles, FastForward } from "lucide-react";
+import { Mail, Sparkles, FastForward, RotateCcw } from "lucide-react";
 import { birthdayConfig } from "@/config/birthdayConfig";
 import { soundEngine } from "@/lib/audio";
 import { SectionWrapper } from "./SectionWrapper";
@@ -25,13 +25,13 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
     const timer = window.setTimeout(() => {
       const next = typedLength + 1;
       setTypedLength(next);
-      if (next % 4 === 0) {
+      if (next % 5 === 0) {
         soundEngine.playTypeTick();
       }
       if (next >= fullText.length) {
         onReadComplete();
       }
-    }, 24);
+    }, 22);
 
     return () => window.clearTimeout(timer);
   }, [isOpen, typedLength, isTypingDone, fullText.length, onReadComplete]);
@@ -40,10 +40,6 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
     if (isOpen) return;
     setIsOpen(true);
     soundEngine.playFlip();
-    // Gently start soft background music when opening the letter
-    if (!soundEngine.isBgmEnabled()) {
-      soundEngine.startBgm();
-    }
   };
 
   const handleSkipTyping = () => {
@@ -51,15 +47,29 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
     onReadComplete();
   };
 
+  const handleReplay = () => {
+    soundEngine.playFlip();
+    setTypedLength(0);
+    setIsOpen(false);
+  };
+
   return (
     <SectionWrapper
       id="letter"
-      chapter="Chapter 08 · A Quiet Note"
+      chapter="Chapter 18 · The Secret Letter"
       title={birthdayConfig.secretLetter.title}
       subtitle={birthdayConfig.secretLetter.prompt}
       completed={read || isTypingDone}
     >
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-2xl mx-auto relative">
+        {/* Warm ambient lighting behind the letter */}
+        {isOpen && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-6 rounded-[2.5rem] bg-[radial-gradient(circle_at_center,rgba(253,224,148,0.32),rgba(252,231,243,0.35),transparent_70%)] blur-2xl"
+          />
+        )}
+
         <AnimatePresence mode="wait">
           {!isOpen ? (
             <motion.button
@@ -68,11 +78,9 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
               onClick={handleOpenEnvelope}
               whileHover={{ y: -4, scale: 1.01 }}
               whileTap={{ scale: 0.98 }}
-              className="relative w-full max-w-md mx-auto block cursor-pointer focus:outline-none py-6"
+              className="relative w-full max-w-md mx-auto block cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-burgundy py-6"
             >
-              {/* Realistic Envelope Visual */}
               <div className="relative h-60 rounded-2xl bg-gradient-to-br from-cream via-blush/70 to-rose-100 border-2 border-rosegold/55 shadow-xl overflow-hidden flex flex-col items-center justify-center p-6">
-                {/* Envelope Diagonal Flap Lines */}
                 <svg
                   viewBox="0 0 400 220"
                   preserveAspectRatio="none"
@@ -93,7 +101,6 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
                   />
                 </svg>
 
-                {/* Wax Seal */}
                 <motion.div
                   animate={{ scale: [1, 1.07, 1] }}
                   transition={{ duration: 2.6, repeat: Infinity }}
@@ -112,12 +119,9 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
               key="opened-letter"
               initial={{ opacity: 0, y: 36, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20 }}
               transition={{ duration: 0.7, ease: "easeOut" }}
-              className="relative rounded-3xl bg-[#fffdf9] border border-rosegold/50 shadow-xl p-6 sm:p-10"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(transparent, transparent 31px, rgba(226, 164, 168, 0.16) 32px)",
-              }}
+              className="relative rounded-3xl paper-texture border border-rosegold/55 shadow-2xl p-6 sm:p-10"
             >
               <div className="flex items-center justify-between gap-2 mb-6 pb-3 border-b border-rosegold/30">
                 <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-burgundy-soft font-semibold">
@@ -125,7 +129,7 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
                   <span>For the Birthday Girl</span>
                 </div>
 
-                {!isTypingDone && (
+                {!isTypingDone ? (
                   <button
                     type="button"
                     onClick={handleSkipTyping}
@@ -133,6 +137,15 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
                   >
                     <FastForward className="w-3 h-3" />
                     Read all
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleReplay}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/80 border border-rosegold/40 px-3 py-1 text-xs font-medium text-burgundy-soft hover:text-burgundy cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Fold envelope
                   </button>
                 )}
               </div>
@@ -147,16 +160,6 @@ export function SecretLetter({ read, onReadComplete }: SecretLetterProps) {
                   />
                 )}
               </div>
-
-              {isTypingDone && (
-                <motion.p
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="mt-8 text-right font-serif italic text-lg text-burgundy-soft"
-                >
-                  {birthdayConfig.secretLetter.signOff}
-                </motion.p>
-              )}
             </motion.div>
           )}
         </AnimatePresence>

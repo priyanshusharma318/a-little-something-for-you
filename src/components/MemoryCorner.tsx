@@ -1,41 +1,60 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, X, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
-import { birthdayConfig, MemoryItem } from "@/config/birthdayConfig";
+import { X, ChevronLeft, ChevronRight, Maximize2, Images } from "lucide-react";
+import { birthdayConfig } from "@/config/birthdayConfig";
+import { PhotoManifestEntry } from "@/config/photoManifest";
 import { soundEngine } from "@/lib/audio";
 import { SectionWrapper } from "./SectionWrapper";
 
 interface MemoryCornerProps {
+  photos: PhotoManifestEntry[];
   viewedIds: number[];
   onViewMemory: (id: number) => void;
 }
 
-const TAPE_CLASSES: Record<MemoryItem["tapeColor"], string> = {
-  pink: "bg-pink-200/80",
-  lavender: "bg-violet-200/80",
-  rosegold: "bg-rose-200/80",
-  cream: "bg-amber-100/85",
+const TAPE_CLASSES: Record<NonNullable<PhotoManifestEntry["tapeColor"]>, string> = {
+  pink: "bg-pink-200/85",
+  lavender: "bg-violet-200/85",
+  rosegold: "bg-rose-200/85",
+  cream: "bg-amber-100/90",
 };
 
-export function MemoryCorner({ viewedIds, onViewMemory }: MemoryCornerProps) {
-  const items = birthdayConfig.memories.items;
+const slideVariants = {
+  enter: (dir: number) => ({
+    x: dir > 0 ? 110 : -110,
+    opacity: 0,
+    scale: 0.96,
+  }),
+  center: { x: 0, opacity: 1, scale: 1 },
+  exit: (dir: number) => ({
+    x: dir > 0 ? -110 : 110,
+    opacity: 0,
+    scale: 0.96,
+  }),
+};
+
+export function MemoryCorner({ photos, viewedIds, onViewMemory }: MemoryCornerProps) {
+  const wallPhotos = photos.filter((p) => p.category === "memory-wall");
+  const items = wallPhotos.length > 0 ? wallPhotos : photos.slice(0, 5);
+
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
+  const [direction, setDirection] = useState(0);
 
   const openModal = (index: number) => {
     soundEngine.playFlip();
+    setDirection(0);
     setActiveIndex(index);
     onViewMemory(items[index].id);
   };
 
-  const closeModal = () => {
-    setActiveIndex(null);
-  };
+  const closeModal = () => setActiveIndex(null);
 
   const goPrev = () => {
     if (activeIndex === null) return;
+    setDirection(-1);
     soundEngine.playFlip();
     const nextIdx = (activeIndex - 1 + items.length) % items.length;
     setActiveIndex(nextIdx);
@@ -44,6 +63,7 @@ export function MemoryCorner({ viewedIds, onViewMemory }: MemoryCornerProps) {
 
   const goNext = () => {
     if (activeIndex === null) return;
+    setDirection(1);
     soundEngine.playFlip();
     const nextIdx = (activeIndex + 1) % items.length;
     setActiveIndex(nextIdx);
@@ -53,8 +73,9 @@ export function MemoryCorner({ viewedIds, onViewMemory }: MemoryCornerProps) {
   useEffect(() => {
     if (activeIndex === null) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") setActiveIndex(null);
       if (e.key === "ArrowLeft") {
+        setDirection(-1);
         soundEngine.playFlip();
         setActiveIndex((prev) => {
           if (prev === null) return null;
@@ -64,6 +85,7 @@ export function MemoryCorner({ viewedIds, onViewMemory }: MemoryCornerProps) {
         });
       }
       if (e.key === "ArrowRight") {
+        setDirection(1);
         soundEngine.playFlip();
         setActiveIndex((prev) => {
           if (prev === null) return null;
@@ -82,76 +104,88 @@ export function MemoryCorner({ viewedIds, onViewMemory }: MemoryCornerProps) {
   return (
     <SectionWrapper
       id="memories"
-      chapter="Chapter 05 · Scrapbook"
+      chapter="Chapter 02 · Memory Wall"
       title={birthdayConfig.memories.title}
-      subtitle={birthdayConfig.memories.subtitle}
+      subtitle={birthdayConfig.memories.introText}
       completed={viewedIds.length >= 1}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
+        <p className="font-serif italic text-base sm:text-lg text-burgundy-soft">
+          “{birthdayConfig.memories.supportingText}”
+        </p>
+
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/85 border border-rosegold/40 px-3.5 py-1.5 text-xs font-medium text-burgundy">
+          <Images className="w-3.5 h-3.5 text-rosegold-deep" />
+          <span>{items.length} Polaroids · Tap to enlarge</span>
+        </span>
+      </div>
+
+      {/* Varied Card Size Polaroid Memory Wall */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-6 sm:gap-7 items-center pt-2">
         {items.map((item, idx) => {
-          const hasImage = Boolean(item.imageUrl) && !failedImages[item.id];
+          const spanClass =
+            item.cardSize === "wide"
+              ? "lg:col-span-3"
+              : item.cardSize === "tall"
+              ? "lg:col-span-2"
+              : "lg:col-span-2";
+
+          const aspectClass =
+            item.cardSize === "wide"
+              ? "aspect-[4/3.2]"
+              : item.cardSize === "tall"
+              ? "aspect-[3/3.7]"
+              : "aspect-[4/4.2]";
+
+          const tape = item.tapeColor ?? "pink";
+          const tilt = item.tilt ?? (idx % 2 === 0 ? -2.5 : 2.5);
 
           return (
             <motion.button
               key={item.id}
               type="button"
               onClick={() => openModal(idx)}
-              animate={{ y: [0, idx % 2 === 0 ? -6 : 6, 0] }}
-              transition={{
-                duration: 4.5 + idx * 0.5,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-              whileHover={{ scale: 1.04, rotate: 0, zIndex: 10 }}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, delay: idx * 0.08 }}
+              whileHover={{ scale: 1.03, rotate: 0, zIndex: 10 }}
               whileTap={{ scale: 0.98 }}
-              style={{ rotate: `${item.tilt}deg` }}
-              className="relative bg-white p-3.5 pb-6 rounded-sm shadow-lg border border-stone-200/80 text-left cursor-pointer focus:outline-none group"
+              style={{ rotate: `${tilt}deg` }}
+              aria-label={item.caption ? `View photo: ${item.caption}` : item.alt}
+              className={`${spanClass} relative bg-white p-3 sm:p-4 pb-6 rounded-sm shadow-lg border border-stone-200/80 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-burgundy group`}
             >
-              {/* Washi Tape */}
               <span
-                className={`absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-6 ${TAPE_CLASSES[item.tapeColor]} opacity-90 shadow-xs rotate-[-2deg] z-10`}
+                aria-hidden="true"
+                className={`absolute -top-3 left-1/2 -translate-x-1/2 w-20 h-5 ${TAPE_CLASSES[tape]} opacity-90 shadow-xs rotate-[-2deg] z-10`}
               />
 
-              {/* Photo or Placeholder */}
               <div
-                className={`aspect-[4/4.3] w-full overflow-hidden bg-gradient-to-br from-blush/60 via-cream to-lavender/65 border border-rosegold/25 flex flex-col items-center justify-center text-center relative ${
-                  hasImage ? "p-0" : "p-4"
-                }`}
+                className={`${aspectClass} w-full overflow-hidden bg-cream border border-rosegold/25 relative`}
               >
-                {hasImage ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.imageUrl!}
-                    alt={item.caption}
-                    onError={() =>
-                      setFailedImages((prev) => ({ ...prev, [item.id]: true }))
-                    }
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                ) : (
-                  <>
-                    <div className="w-12 h-12 rounded-full bg-white/85 border border-rosegold/40 flex items-center justify-center mb-3 shadow-xs group-hover:scale-110 transition-transform">
-                      <Camera className="w-5 h-5 text-burgundy-soft" />
-                    </div>
-                    <p className="text-xs font-medium text-burgundy-soft leading-relaxed">
-                      Photo Placeholder #{item.id}
-                    </p>
-                    <span className="mt-1.5 text-[11px] text-burgundy-soft/70">
-                      Tap to enlarge
-                    </span>
-                  </>
-                )}
+                <Image
+                  src={item.imageUrl}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 33vw"
+                  className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                />
+                <span className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs text-burgundy flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                  <Maximize2 className="w-4 h-4" />
+                </span>
               </div>
 
-              <p className="mt-3 font-handwritten text-xl text-burgundy text-center leading-tight">
-                {item.caption}
-              </p>
+              {item.caption && (
+                <p className="mt-3 font-handwritten text-xl sm:text-2xl text-burgundy text-center leading-tight">
+                  {item.caption}
+                </p>
+              )}
             </motion.button>
           );
         })}
       </div>
 
-      {/* Lightbox Modal */}
+      {/* Full-Screen Photo Viewer */}
       <AnimatePresence>
         {activeItem && (
           <motion.div
@@ -159,77 +193,131 @@ export function MemoryCorner({ viewedIds, onViewMemory }: MemoryCornerProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeModal}
-            className="fixed inset-0 z-50 bg-burgundy/45 backdrop-blur-sm flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Full-screen photo viewer"
+            className="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6 select-none"
           >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0, y: 16 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.92, opacity: 0, y: 10 }}
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            <div
+              className="flex items-center justify-between text-white/90 max-w-5xl w-full mx-auto"
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-md w-full bg-white p-5 pb-6 rounded-lg shadow-2xl border border-rosegold/40"
+            >
+              <span className="text-xs sm:text-sm font-medium tracking-wider uppercase text-pink-200">
+                {(activeIndex ?? 0) + 1} / {items.length}
+              </span>
+
+              <button
+                type="button"
+                aria-label="Close full-screen viewer"
+                onClick={closeModal}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white px-4 py-2 text-xs font-semibold cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+                <span>Close</span>
+              </button>
+            </div>
+
+            <div
+              className="relative flex-1 flex items-center justify-center max-w-5xl w-full mx-auto my-3 overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
             >
               <button
                 type="button"
-                aria-label="Close photo preview"
-                onClick={closeModal}
-                className="absolute -top-3.5 -right-3.5 w-9 h-9 rounded-full bg-burgundy text-white flex items-center justify-center shadow-md cursor-pointer hover:bg-burgundy-soft z-10"
+                aria-label="Previous photograph"
+                onClick={goPrev}
+                className="hidden sm:flex absolute left-2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white items-center justify-center cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
 
-              {Boolean(activeItem.imageUrl) && !failedImages[activeItem.id] ? (
-                <div className="w-full max-h-[62vh] bg-cream border border-rosegold/30 flex items-center justify-center rounded-xs overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={activeItem.imageUrl!}
-                    alt={activeItem.caption}
-                    className="w-full max-h-[62vh] object-contain"
+              <AnimatePresence custom={direction} mode="wait">
+                <motion.div
+                  key={activeItem.id}
+                  custom={direction}
+                  variants={slideVariants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.28, ease: "easeOut" }}
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.22}
+                  onDragEnd={(_, info) => {
+                    if (info.offset.x < -55) goNext();
+                    else if (info.offset.x > 55) goPrev();
+                  }}
+                  className="relative w-full h-[66vh] sm:h-[72vh] flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y"
+                >
+                  <Image
+                    src={activeItem.imageUrl}
+                    alt={activeItem.alt}
+                    fill
+                    sizes="95vw"
+                    className="object-contain pointer-events-none"
+                    priority
                   />
-                </div>
-              ) : (
-                <div className="aspect-[4/4] w-full bg-gradient-to-br from-blush via-cream to-lavender border border-rosegold/30 flex flex-col items-center justify-center p-6 text-center rounded-xs overflow-hidden">
-                  <Sparkles className="w-7 h-7 text-rosegold-deep mb-3" />
-                  <p className="font-serif text-xl font-semibold text-burgundy mb-2">
-                    Future Memory Frame #{activeItem.id}
-                  </p>
-                  <p className="text-sm text-burgundy-soft leading-relaxed max-w-xs">
-                    {activeItem.note}
-                  </p>
-                </div>
-              )}
+                </motion.div>
+              </AnimatePresence>
 
-              <p className="mt-4 font-handwritten text-2xl text-burgundy text-center leading-tight">
-                {activeItem.caption}
-              </p>
-              {activeItem.note && (
-                <p className="mt-1 text-xs text-burgundy-soft text-center">
-                  {activeItem.note}
+              <button
+                type="button"
+                aria-label="Next photograph"
+                onClick={goNext}
+                className="hidden sm:flex absolute right-2 z-20 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white items-center justify-center cursor-pointer"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div
+              className="max-w-3xl w-full mx-auto text-center space-y-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {activeItem.caption && (
+                <p className="font-handwritten text-2xl sm:text-3xl text-white">
+                  {activeItem.caption}
                 </p>
               )}
 
-              <div className="mt-4 flex items-center justify-between">
+              <div className="flex items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={goPrev}
-                  className="inline-flex items-center gap-1 rounded-full bg-blush/70 px-3.5 py-1.5 text-xs font-semibold text-burgundy cursor-pointer hover:bg-blush"
+                  className="sm:hidden inline-flex items-center gap-1 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   Prev
                 </button>
-                <span className="text-xs text-burgundy-soft">
-                  {(activeIndex ?? 0) + 1} / {items.length}
-                </span>
+
+                <div className="flex items-center gap-1.5">
+                  {items.map((thumb, tIdx) => (
+                    <button
+                      key={thumb.id}
+                      type="button"
+                      aria-label={`View photo ${tIdx + 1}`}
+                      onClick={() => {
+                        setDirection(tIdx > (activeIndex ?? 0) ? 1 : -1);
+                        soundEngine.playFlip();
+                        setActiveIndex(tIdx);
+                        onViewMemory(thumb.id);
+                      }}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        tIdx === activeIndex ? "w-6 bg-pink-300" : "w-2 bg-white/35"
+                      }`}
+                    />
+                  ))}
+                </div>
+
                 <button
                   type="button"
                   onClick={goNext}
-                  className="inline-flex items-center gap-1 rounded-full bg-blush/70 px-3.5 py-1.5 text-xs font-semibold text-burgundy cursor-pointer hover:bg-blush"
+                  className="sm:hidden inline-flex items-center gap-1 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                 >
                   Next
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
-            </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -98,6 +98,16 @@ export function DontClickButton({ clickCount, onClicked }: DontClickButtonProps)
                   {extra}
                 </motion.p>
               )}
+
+              {clickCount >= 5 && (
+                <motion.p
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-4 pt-3 border-t border-rosegold/30 text-xs sm:text-sm font-medium text-burgundy"
+                >
+                  {birthdayConfig.dontClick.bonusSecretMessage}
+                </motion.p>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

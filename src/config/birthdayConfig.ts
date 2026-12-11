@@ -14,22 +14,55 @@ export interface QuizQuestion {
   }[];
 }
 
-export interface MemoryItem {
-  id: number;
-  caption: string;
-  note: string;
-  /** Optional path under /public, e.g. "/memories/photo-1.jpg". Leave null for styled placeholder. */
-  imageUrl: string | null;
-  tilt: number;
-  tapeColor: "pink" | "lavender" | "rosegold" | "cream";
-}
-
 export interface SecretSurpriseItem {
   id: string;
-  kind: "star" | "heart" | "gift" | "flower";
+  kind: "star" | "heart" | "gift" | "flower" | "sparkles";
   title: string;
+  clueTitle: string;
   message: string;
   hint: string;
+}
+
+export interface OpenWhenEnvelope {
+  id: string;
+  label: string;
+  tag: string;
+  accent: "pink" | "lavender" | "rosegold";
+  greeting: string;
+  message: string;
+  closing: string;
+}
+
+export interface AdventureNode {
+  id: string;
+  prompt: string;
+  subtext?: string;
+  choices?: {
+    label: string;
+    emoji: string;
+    nextId: string;
+  }[];
+  ending?: {
+    title: string;
+    badge: string;
+    message: string;
+  };
+}
+
+export interface ConstellationStar {
+  id: number;
+  x: number;
+  y: number;
+  size: "sm" | "md" | "lg";
+  label: string;
+  wish: string;
+}
+
+export interface LittleThingItem {
+  id: number;
+  category: "Everyday Vibe" | "Conversations" | "Quiet Strengths";
+  title: string;
+  detail: string;
 }
 
 export const birthdayConfig = {
@@ -41,14 +74,14 @@ export const birthdayConfig = {
   timezone: "Asia/Kolkata",
 
   /**
-   * Set to true if you want to preview/unlock the birthday experience before 12 Dec 2026.
-   * You can also visit `/?preview=birthday` in the browser to test without editing this file.
+   * Keep false in production so the countdown unlocks strictly on 12 Dec 2026 at 12:00 AM IST.
+   * Local dev automatically enables the Dev Preview Toolbar (`NODE_ENV === "development"`).
    */
   forceUnlock: false,
 
   /**
    * Optional custom MP3 path under /public (e.g. "/audio/bg-music.mp3").
-   * When null, the built-in gentle Web Audio music-box melody plays automatically.
+   * When null, the built-in gentle Web Audio music-box melody plays when started by the user.
    */
   customBackgroundMusicUrl: null as string | null,
 
@@ -67,6 +100,95 @@ export const birthdayConfig = {
     headline: "FINALLY!!! IT'S YOUR DAY! 🎂",
     subtext: "I made a little something for you. Ready to explore?",
     buttonText: "LET'S GO! ✨",
+  },
+
+  intro: {
+    title: "A Little Something For You",
+    subtitle: "Because some days deserve a little extra magic.",
+    smallMessage: "Today is one of those days. Happy Birthday!",
+    storyLines: [
+      "Somewhere between ordinary days and random conversations...",
+      "getting to know you quietly became a genuinely nice part of my days.",
+      "So today, take a slow scroll through a little world put together just for your birthday.",
+    ],
+  },
+
+  memories: {
+    title: "Memory Wall 📸",
+    introText: "A collection of little moments worth smiling at.",
+    supportingText: "Some pictures don't need long captions. They just make you smile.",
+  },
+
+  flipbook: {
+    title: "Interactive Photo Album 📖",
+    subtitle: "Turn a few pages. There might be something nice waiting.",
+    coverTitle: "Pages & Moments",
+    coverSubtitle: "12 December 2026 · Keepsake Album",
+  },
+
+  cinema: {
+    title: "Memory Cinema 🎞️",
+    subtitle: "A few frames. A lot of reasons to smile.",
+  },
+
+  mosaic: {
+    title: "Photo Mosaic ✨",
+    subtitle: "Watch all fifteen snapshots settle into one collage — tap any tile to inspect it closer.",
+  },
+
+  curtain: {
+    title: "The Curtain Reveal 🎭",
+    subtitle: "A little spotlight moment waiting behind velvet curtains.",
+    buttonText: "Ready for a little surprise?",
+    message: "Here's to a year that brings you plenty of genuine smiles and bright afternoons.",
+    photoUrl: "/images/photo11.jpeg",
+  },
+
+  puzzle: {
+    title: "Interactive Photo Puzzle 🧩",
+    subtitle: "Swap the pieces back into place to reveal the complete photograph.",
+    photoUrl: "/images/photo7.jpeg",
+    solvedMessage: "Nicely done! Everything fell right into place ✨",
+  },
+
+  vault: {
+    title: "Secret Photo Vault 🔐",
+    subtitle: "Four sealed photograph cards — tap to unlock what's inside.",
+    cards: [
+      {
+        id: "vault-1",
+        label: "Vault Card 01",
+        coverNote: "Tap to unlock",
+        imageUrl: "/images/photo1.jpeg",
+        revealMessage: "A quiet smile worth keeping.",
+        requiresCode: false,
+      },
+      {
+        id: "vault-2",
+        label: "Vault Card 02",
+        coverNote: "Tap to unlock",
+        imageUrl: "/images/photo6.jpeg",
+        revealMessage: "Simple, natural, and effortlessly warm.",
+        requiresCode: false,
+      },
+      {
+        id: "vault-3",
+        label: "Vault Card 03",
+        coverNote: "Tap to unlock",
+        imageUrl: "/images/photo12.jpeg",
+        revealMessage: "Wishing you days as bright as this frame.",
+        requiresCode: false,
+      },
+      {
+        id: "vault-4",
+        label: "Bonus Vault Card",
+        coverNote: "Birthday month riddle (hint: 12)",
+        imageUrl: "/images/photo15.JPG",
+        revealMessage: "You unlocked the bonus vault! Happy December 12th ✨",
+        requiresCode: true,
+        passcode: "12",
+      },
+    ],
   },
 
   balloons: {
@@ -125,7 +247,7 @@ export const birthdayConfig = {
       {
         id: 3,
         frontTitle: "Your little random thoughts.",
-        backMessage: "Honestly, the unexpected 2-minute tangents are usually my favourite part of the chat.",
+        backMessage: "Honestly, the unexpected tangents are usually my favourite part of the chat.",
         accent: "from-rose-100 to-amber-50",
       },
       {
@@ -171,6 +293,88 @@ export const birthdayConfig = {
         accent: "from-rose-100 to-violet-100",
       },
     ] as ComplimentCardItem[],
+  },
+
+  complimentGenerator: {
+    title: "Compliment Generator ✨",
+    subtitle: "Tap shuffle whenever you want a fresh, genuine reminder.",
+    compliments: [
+      "You have a way of making ordinary moments feel a little less ordinary.",
+      "Your smile deserves its own appreciation day.",
+      "There's something genuinely refreshing about your energy.",
+      "You make conversations feel effortless.",
+      "Never underestimate the magic of simply being yourself.",
+      "Your little quirks are part of what makes you unique.",
+      "You deserve good things, even on days when nothing special happens.",
+      "Keep being wonderfully yourself.",
+      "You bring a calm, easygoing warmth to the conversations you're part of.",
+      "Your curiosity about little things makes talking to you genuinely fun.",
+      "You notice thoughtful details that most people rush right past.",
+      "Your laugh has a way of lifting the mood almost immediately.",
+      "There is something really admirable about how sincerely you care.",
+      "You don't need to try hard to leave a good impression — your authenticity does it.",
+      "Random chats with you have a habit of turning into the best part of the day.",
+      "You handle things with more grace and strength than you probably give yourself credit for.",
+      "Your sense of humour catches me smiling at my screen more often than you know.",
+      "You have a rare balance of playfulness and genuine kindness.",
+      "Being around your energy feels comfortable, light, and unforced.",
+      "Today is a great excuse to celebrate everything that makes you, you.",
+    ],
+  },
+
+  littleThings: {
+    title: "Little Things I Appreciate",
+    subtitle: "Tap any note to read a small genuine appreciation — warm, sincere, and completely pressure-free.",
+    items: [
+      {
+        id: 1,
+        category: "Everyday Vibe",
+        title: "Your effortless warmth",
+        detail: "Talking to you never feels stiff or rehearsed — you bring an easy, comfortable energy right away.",
+      },
+      {
+        id: 2,
+        category: "Conversations",
+        title: "Your unexpected tangents",
+        detail: "How one normal topic somehow turns into three funny side stories — easily my favourite part.",
+      },
+      {
+        id: 3,
+        category: "Quiet Strengths",
+        title: "Your thoughtful perspective",
+        detail: "You actually pause and notice details in what people say, instead of just waiting for your turn to speak.",
+      },
+      {
+        id: 4,
+        category: "Everyday Vibe",
+        title: "Your expressive reactions",
+        detail: "Whether you're excited, dramatic, or mildly unimpressed, your reactions always make me smile.",
+      },
+      {
+        id: 5,
+        category: "Conversations",
+        title: "Making ordinary chats fun",
+        detail: "Even a five-minute check-in about nothing important ends up making my day noticeably better.",
+      },
+      {
+        id: 6,
+        category: "Quiet Strengths",
+        title: "Staying genuine",
+        detail: "You don't put on a fake persona to impress anyone. What you show is real, and that's genuinely rare.",
+      },
+      {
+        id: 7,
+        category: "Everyday Vibe",
+        title: "Your playful teasing",
+        detail: "You have just the right amount of wit to keep conversations lively and lighthearted.",
+      },
+      {
+        id: 8,
+        category: "Quiet Strengths",
+        title: "How much you care",
+        detail: "Behind all the jokes and banter, you have a noticeably kind heart toward the people around you.",
+      },
+    ] as LittleThingItem[],
   },
 
   quiz: {
@@ -294,46 +498,258 @@ export const birthdayConfig = {
     ] as QuizQuestion[],
   },
 
-  memories: {
-    title: "A Little Memory Corner 📸",
+  openWhen: {
+    title: "Open When Letters ✉️",
+    subtitle: "Three little envelopes saved for whenever the right moment comes along.",
+    envelopes: [
+      {
+        id: "smile",
+        label: "Open when you need a smile.",
+        tag: "Instant Mood Boost",
+        accent: "pink",
+        greeting: "Hey, quick reminder ✨",
+        message:
+          "Just a small reminder that even on an ordinary day, there's always something worth smiling about. I hope you find yours today.",
+        closing: "Hope that stole at least a tiny grin 😄",
+      },
+      {
+        id: "encouragement",
+        label: "Open when you need encouragement.",
+        tag: "Take a Breath",
+        accent: "lavender",
+        greeting: "One step at a time 🌷",
+        message:
+          "Whatever you're working towards, take it one step at a time. You don't have to have everything figured out. Keep going. You're doing better than you think.",
+        closing: "Rooting for you quietly ✨",
+      },
+      {
+        id: "surprise",
+        label: "Open when you want a little surprise.",
+        tag: "Tiny Secret",
+        accent: "rosegold",
+        greeting: "Surprise! 🎁",
+        message:
+          "Surprise! This is your reminder to take a break, enjoy something you love and do something that makes you genuinely happy.",
+        closing: "Consider this your pocket-sized confetti 🎉",
+      },
+    ] as OpenWhenEnvelope[],
+  },
+
+  wishJar: {
+    title: "Birthday Wish Jar 🏺",
     subtitle:
-      "A few favourite Polaroid snapshots tucked right here — tap any photo to view it up close.",
-    helperNote:
-      "Tip for the creator: Photos are loaded from public/images/ via imageUrl in src/config/birthdayConfig.ts.",
-    items: [
+      "Tap the glass jar to pull out a colourful note. Each wish shows up once until you've read all 20!",
+    wishes: [
+      "I hope this year gives you a thousand reasons to smile.",
+      "May your smallest dreams find their way to becoming beautiful realities.",
+      "Never stop being curious about the world.",
+      "Here's to unexpected happiness and unforgettable little moments.",
+      "May this year bring you calm mornings, late-night laughs, and zero unnecessary stress.",
+      "Wishing you a birthday filled with your favourite food and zero alarms.",
+      "May you always stay surrounded by people who appreciate your warmth.",
+      "Here's to discovering new places, new songs, and great conversations.",
+      "Wishing you endless reasons to do that genuine smile of yours.",
+      "May every tough week end with something unexpectedly good.",
+      "Here's to choosing your own pace and feeling completely at peace with it.",
+      "May your coffee or chai always hit the exact right temperature.",
+      "Wishing you confidence on the days you doubt yourself — you're doing better than you think.",
+      "May this chapter bring moments that make you say, 'Wait, that was actually amazing.'",
+      "Here's to more spontaneous laughs and silly inside jokes.",
+      "May your kindness always find its way right back to you.",
+      "Wishing you peaceful sleep, bright afternoons, and fun weekends.",
+      "Here's to small victories that feel huge when you look back.",
+      "May every photograph you take this year capture a genuinely happy memory.",
+      "Most of all, may you feel celebrated today — simply for being who you are.",
+    ],
+  },
+
+  adventure: {
+    title: "Choose Your Adventure 🧭",
+    subtitle: "A short interactive pick-your-vibe moment — restart anytime to try every path!",
+    startNodeId: "start",
+    nodes: {
+      start: {
+        id: "start",
+        prompt: "What's your mood right now?",
+        subtext: "Pick one below and see where it leads.",
+        choices: [
+          { label: "Something funny", emoji: "😂", nextId: "funny" },
+          { label: "Something sweet", emoji: "🌷", nextId: "sweet" },
+          { label: "A little surprise", emoji: "🎁", nextId: "surprise" },
+        ],
+      },
+      funny: {
+        id: "funny",
+        prompt: "A solid pick. How chaotic are we feeling today?",
+        choices: [
+          { label: "Mildly dramatic with snacks", emoji: "🍿", nextId: "end-funny-1" },
+          { label: "Overthinking nothing at 2 AM", emoji: "🦉", nextId: "end-funny-2" },
+        ],
+      },
+      sweet: {
+        id: "sweet",
+        prompt: "Warm & cozy energy. What sounds nicer?",
+        choices: [
+          { label: "A quiet coffee & good conversation", emoji: "☕", nextId: "end-sweet-1" },
+          { label: "An evening walk under fairy lights", emoji: "✨", nextId: "end-sweet-2" },
+        ],
+      },
+      surprise: {
+        id: "surprise",
+        prompt: "Two mystery boxes sit on the table. Which one are you opening?",
+        choices: [
+          { label: "The lavender box with a tiny star", emoji: "🌟", nextId: "end-surprise-1" },
+          { label: "The cream box tied with rose-gold ribbon", emoji: "🎀", nextId: "end-surprise-2" },
+        ],
+      },
+      "end-funny-1": {
+        id: "end-funny-1",
+        prompt: "",
+        ending: {
+          title: "Official Birthday Rule #1",
+          badge: "Certified Funny",
+          message:
+            "On your birthday, calories go straight to someone else, dramatic storytelling gets bonus points, and you get full veto power over every dessert order. Enjoy it! 🍰",
+        },
+      },
+      "end-funny-2": {
+        id: "end-funny-2",
+        prompt: "",
+        ending: {
+          title: "The Night-Owl Certificate",
+          badge: "No More Overthinking",
+          message:
+            "Important announcement: you are officially banned from overthinking anything today. If a random thought shows up, trade it for cake immediately. 😂",
+        },
+      },
+      "end-sweet-1": {
+        id: "end-sweet-1",
+        prompt: "",
+        ending: {
+          title: "The Unhurried Conversation",
+          badge: "Cozy & Genuine",
+          message:
+            "Hours feel like minutes, nobody checks their phone, and the conversation bounces from random jokes to real thoughts without any pressure. Easily one of the nicest feelings.",
+        },
+      },
+      "end-sweet-2": {
+        id: "end-sweet-2",
+        prompt: "",
+        ending: {
+          title: "The Fairy-Light Stroll",
+          badge: "Peaceful Evening",
+          message:
+            "Cool air, warm lights, and an easy smile — wishing you plenty of calm, unhurried evenings like this all year long.",
+        },
+      },
+      "end-surprise-1": {
+        id: "end-surprise-1",
+        prompt: "",
+        ending: {
+          title: "Inside the Lavender Box ✨",
+          badge: "Little Reminder",
+          message:
+            "Surprise note: getting to know you has been one of the nicest, most unexpected highlights of my year — and there's zero rush to figure anything out.",
+        },
+      },
+      "end-surprise-2": {
+        id: "end-surprise-2",
+        prompt: "",
+        ending: {
+          title: "Inside the Rose-Gold Box 🎀",
+          badge: "Birthday Wish",
+          message:
+            "You just unlocked an extra wish: may something genuinely good you haven't even planned for brighten your week very soon!",
+        },
+      },
+    } as Record<string, AdventureNode>,
+  },
+
+  spinWheel: {
+    title: "Birthday Spin Wheel 🎡",
+    subtitle: "Give the wheel a spin and see what little birthday treat lands at the top!",
+    segments: [
       {
-        id: 1,
-        caption: "A favourite snapshot ✨",
-        note: "Some frames just naturally make you smile.",
-        imageUrl: "/images/photo1.jpeg",
-        tilt: -3,
-        tapeColor: "pink",
+        id: "compliment",
+        label: "Sweet Compliment",
+        color: "#fbcfe8",
+        type: "text" as const,
+        resultTitle: "A Genuine Compliment ✨",
+        resultText: "You have an effortless way of making conversations feel warm, easy, and genuinely fun.",
       },
       {
-        id: 2,
-        caption: "Always glowing 🌸",
-        note: "One of those pictures worth keeping.",
-        imageUrl: "/images/photo2.jpeg",
-        tilt: 2.5,
-        tapeColor: "lavender",
+        id: "wish",
+        label: "Birthday Wish",
+        color: "#ddd6fe",
+        type: "text" as const,
+        resultTitle: "A Birthday Wish 🌟",
+        resultText: "May this next year bring you calm mornings, exciting wins, and countless reasons to smile.",
       },
       {
-        id: 3,
-        caption: "That effortless vibe 🌷",
-        note: "Easygoing, warm, and unmistakably you.",
-        imageUrl: "/images/photo3.jpeg",
-        tilt: -2,
-        tapeColor: "rosegold",
+        id: "photo",
+        label: "Hidden Photo",
+        color: "#fde68a",
+        type: "photo" as const,
+        resultTitle: "A Hidden Photograph 📸",
+        resultText: "A favourite snapshot unlocked by the wheel!",
+        photoUrl: "/images/photo8.jpeg",
       },
       {
-        id: 4,
-        caption: "Birthday girl energy 🎂",
-        note: "Wishing you a year full of moments just like this.",
-        imageUrl: "/images/photo4.jpeg",
-        tilt: 3,
-        tapeColor: "cream",
+        id: "funny",
+        label: "Funny Message",
+        color: "#fecdd3",
+        type: "text" as const,
+        resultTitle: "A Funny Note 😂",
+        resultText: "Scientifically proven fact: birthday cake eaten while smiling contains zero calories. (Source: trust me.)",
       },
-    ] as MemoryItem[],
+      {
+        id: "mystery",
+        label: "Mystery Surprise",
+        color: "#e9d5ff",
+        type: "text" as const,
+        resultTitle: "Mystery Surprise 🎁",
+        resultText: "Remember: someone out here was genuinely excited to build this whole little corner just to see you smile today.",
+      },
+      {
+        id: "encouragement",
+        label: "Encouragement",
+        color: "#f3d5c8",
+        type: "text" as const,
+        resultTitle: "A Little Encouragement 🌷",
+        resultText: "You're doing better than you think, and you don't need everything figured out today. Take things at your own pace.",
+      },
+    ],
+  },
+
+  mysteryPhoto: {
+    title: "Mystery Gift Box Reveal 🎁",
+    subtitle: "Open the mystery gift box, then uncover the hidden photograph tile by tile.",
+    imageUrl: "/images/photo5.jpeg",
+    revealCaption: "Surprise! Worth uncovering, right? ✨",
+    replayLabel: "Cover & Replay",
+  },
+
+  constellation: {
+    title: "Sky Full of Wishes 🌌",
+    subtitle: "Touch any of the 10 glowing stars in the lavender night sky to read a wish.",
+    nightMessages: [
+      "May every new chapter bring something beautiful.",
+      "Keep dreaming. Keep growing. Keep shining.",
+      "May happiness find you in the most unexpected places.",
+    ],
+    closingMessage: "All 10 wishes are lit! May every single one find its way to you this year ✨",
+    stars: [
+      { id: 1, x: 10, y: 28, size: "md", label: "Star 1 · Chapter", wish: "May every new chapter bring something beautiful." },
+      { id: 2, x: 20, y: 58, size: "lg", label: "Star 2 · Shine", wish: "Keep dreaming. Keep growing. Keep shining." },
+      { id: 3, x: 30, y: 24, size: "sm", label: "Star 3 · Happiness", wish: "May happiness find you in the most unexpected places." },
+      { id: 4, x: 40, y: 48, size: "lg", label: "Star 4 · Laughter", wish: "May you always have people around who make you laugh until your cheeks hurt." },
+      { id: 5, x: 50, y: 20, size: "md", label: "Star 5 · Calm", wish: "May your mind find quiet peace whenever the world gets too noisy." },
+      { id: 6, x: 58, y: 66, size: "md", label: "Star 6 · Courage", wish: "May you keep chasing every goal with that steady, quiet determination of yours." },
+      { id: 7, x: 68, y: 34, size: "lg", label: "Star 7 · Warmth", wish: "May the warmth you bring into conversations always return to you tenfold." },
+      { id: 8, x: 76, y: 74, size: "sm", label: "Star 8 · Wonder", wish: "May this next year hold stories you'll still smile about years from now." },
+      { id: 9, x: 84, y: 28, size: "md", label: "Star 9 · Dreams", wish: "May the wishes you didn't even say out loud quietly start coming true." },
+      { id: 10, x: 91, y: 54, size: "lg", label: "Star 10 · Today", wish: "Above all, may today feel genuinely special from morning until midnight." },
+    ] as ConstellationStar[],
   },
 
   scratchCard: {
@@ -350,32 +766,33 @@ export const birthdayConfig = {
     buttonHint: "Tap the door to open",
     revealMessage:
       "No expectations, no rush, just good conversations, genuine smiles and seeing where life takes us.",
+    photoUrl: "/images/photo10.jpeg",
   },
 
   secretLetter: {
     title: "The Secret Letter 💌",
     prompt: "Okay, this one's a little different...",
     tapHint: "Tap the wax seal to open the envelope",
-    signOff: "— From someone glad to know you ✨",
-    content: `Hey!
+    signOff: "— From someone who genuinely wishes you well.",
+    content: `Hey,
 
-First of all, HAPPY BIRTHDAY!
+First of all, happiest birthday!
 
-I know this is a little unexpected, but I wanted to do something different for your birthday.
+I wanted to make something a little different for your special day. Nothing extraordinary, just a small collection of surprises, pictures and little things that I thought might make you smile.
 
-I don't know how to put everything into words, but I genuinely enjoy getting to know you.
+Getting to know you has genuinely been a nice part of my days. I appreciate the conversations, the laughs and all those little moments that make even ordinary days feel a little more interesting.
 
-Your conversations, your little random moments and the person you are make me happy.
+I don't know what the future holds, and honestly, there's no need to figure everything out today. Some things are better enjoyed one moment at a time.
 
-I know we're still figuring things out, and honestly, I think that's okay. There's no need to rush anything.
+For now, I just hope this new year of your life brings you happiness, confidence, new adventures, beautiful opportunities and countless reasons to smile.
 
-For today, I just hope you smile a little extra, eat something delicious, enjoy every moment and feel how special this day is.
+Keep being yourself, keep chasing the things you love and never forget that you deserve all the good things life has to offer.
 
-Keep being you. Never stop smiling and never stop chasing your dreams.
+I'm really glad our paths crossed.
 
-And yes, I hope this little website makes you smile at least once. Otherwise, all my hard work will be wasted. 😂
+Have the most beautiful birthday!
 
-HAPPY BIRTHDAY ONCE AGAIN! ❤️`,
+— From someone who genuinely wishes you well.`,
   },
 
   dontClick: {
@@ -386,56 +803,68 @@ HAPPY BIRTHDAY ONCE AGAIN! ❤️`,
       "Still clicking? Curiosity really won today 😂",
       "Okay troublemaker, I respect the persistence ✨",
       "At this point this button is your favourite feature isn't it?",
+      "Wait — four clicks? Are you testing my error handling?! 😭",
     ],
+    bonusSecretMessage:
+      "Bonus secret unlocked for persistent troublemakers: thanks for actually exploring every corner of this site — you made all the effort worth it! 🎉",
   },
 
   secretSurprises: [
     {
       id: "secret-star",
       kind: "star",
-      title: "A Hidden Star ✨",
-      message: "Tiny compliment: you have the kind of warmth that makes people feel comfortable right away.",
-      hint: "Look for a glowing golden star tucked near the top...",
-    },
-    {
-      id: "secret-heart",
-      kind: "heart",
-      title: "A Hidden Heart ❤️",
-      message: "Secret note: I genuinely look forward to hearing about your day — even the boring parts.",
-      hint: "Somewhere near the Memory Corner, a tiny heart is hiding...",
+      title: "Clue 1 · Golden Star ✨",
+      clueTitle: "Golden Star",
+      message: "Clue 1: You have the kind of warmth that makes people feel comfortable right away.",
+      hint: "Look for a glowing golden star near the Welcome intro...",
     },
     {
       id: "secret-gift",
       kind: "gift",
-      title: "A Mystery Mini-Gift 🎁",
-      message: "Birthday joke: Why did the birthday cake go to the doctor? Because it was feeling a little crummy! (I'll see myself out 😂)",
-      hint: "Check near the Quiz section for a tiny wrapped gift...",
+      title: "Clue 2 · Mystery Mini-Gift 🎁",
+      clueTitle: "Mini-Gift",
+      message: "Clue 2: Why did the birthday cake go to the doctor? Because it was feeling a little crummy! 😂",
+      hint: "Check near the Know Me Quiz for a tiny gift icon...",
+    },
+    {
+      id: "secret-heart",
+      kind: "heart",
+      title: "Clue 3 · Hidden Keepsake ❤️",
+      clueTitle: "Keepsake Heart",
+      message: "Clue 3: I genuinely look forward to hearing about your day — even the ordinary parts.",
+      hint: "Somewhere near the Memory Wall, a tiny keepsake is tucked...",
+    },
+    {
+      id: "secret-sparkles",
+      kind: "sparkles",
+      title: "Clue 4 · Starry Sparkle 🌟",
+      clueTitle: "Starry Sparkle",
+      message: "Clue 4: Remember to pause today and take in how celebrated you are.",
+      hint: "Look near the Birthday Wish Jar for a hidden sparkle...",
     },
     {
       id: "secret-flower",
       kind: "flower",
-      title: "A Blooming Flower 🌸",
-      message: "Birthday wish: May this next chapter bring you quiet peace, loud laughter, and everything good you quietly hope for.",
-      hint: "Near the Mystery Door garden, a secret blossom waits to bloom...",
+      title: "Clue 5 · Blooming Flower 🌸",
+      clueTitle: "Blooming Flower",
+      message: "Clue 5: May this next chapter bring you quiet peace, loud laughter, and good surprises.",
+      hint: "Near the Mystery Door garden, a secret blossom waits...",
     },
   ] as SecretSurpriseItem[],
+
+  treasureBonusMessage:
+    "Treasure Hunt Complete! ✨ You found all 5 hidden clues — thank you for exploring with so much curiosity. Hope this little adventure brought a real smile today!",
 
   finalSurprise: {
     prompt: "Before you go, there's just one more thing...",
     buttonHint: "Tap the glowing gift box",
-    message: `Happy Birthday! ❤️
+    message: `No grand promises. No expectations. Just a genuine wish for your happiness.
 
-I hope today reminds you how wonderful and special you are.
+I hope this year brings you more laughter, more adventures, more confidence and more beautiful reasons to smile.
 
-I'm genuinely glad our paths crossed.
+Happy Birthday!
 
-I don't know exactly what the future holds, and there's absolutely no need to figure everything out today.
-
-Let's just keep getting to know each other, sharing random conversations, laughing at silly things and making beautiful memories along the way.
-
-For now, enjoy your day, birthday girl!
-
-And remember, someone out here is wishing you the biggest smile today. ❤️`,
+Here's to another year of wonderful little moments.`,
     footer: "Made with a little extra effort, just for you. ✨",
   },
 };

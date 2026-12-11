@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Sparkles } from "lucide-react";
+import { Sparkles, RotateCcw } from "lucide-react";
 import { birthdayConfig } from "@/config/birthdayConfig";
 import { soundEngine } from "@/lib/audio";
 import { fireMiniConfetti } from "@/lib/celebration";
@@ -180,7 +180,7 @@ export function ScratchCard({ revealed, onReveal }: ScratchCardProps) {
           )}
         </div>
 
-        {!isDone && (
+        {!isDone ? (
           <div className="mt-4 flex items-center justify-center gap-4 text-xs text-burgundy-soft">
             <span>Scratched: {scratchPercent}%</span>
             {scratchPercent > 10 && (
@@ -192,6 +192,21 @@ export function ScratchCard({ revealed, onReveal }: ScratchCardProps) {
                 Reveal rest
               </button>
             )}
+          </div>
+        ) : (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => {
+                setIsDone(false);
+                setScratchPercent(0);
+                soundEngine.playFlip();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white/85 border border-rosegold/45 px-4 py-1.5 text-xs font-medium text-burgundy hover:bg-blush/60 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Scratch again
+            </button>
           </div>
         )}
       </div>
